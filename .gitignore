@@ -1,32 +1,79 @@
-# Prerequisites
-*.d
+# ========================================
+# StockLab - .gitignore
+# ASP.NET Core / C# / PostgreSQL
+# ========================================
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+# Compilaciones .NET
+bin/
+obj/
+Debug/
+Release/
+artifacts/
+publish/
 
-# Precompiled Headers
-*.gch
-*.pch
+# Archivos temporales de Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
 
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
+# Archivos temporales de VS Code
+.vscode/
 
-# Fortran module files
-*.mod
-*.smod
+# Caché y archivos del sistema
+*.tmp
+*.temp
+*.cache
+*.bak
+.DS_Store
+Thumbs.db
+Desktop.ini
 
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
+# Logs
+*.log
+logs/
+Logs/
 
-# Executables
-*.exe
-*.out
-*.app
+# Tests
+TestResults/
+coverage/
+coverage*.json
+coverage*.xml
+
+# ========================================
+# SEGURIDAD
+# ========================================
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Configuración local sensible
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.local.json
+
+# Certificados y claves privadas
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Archivos de bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Copias y volcados de PostgreSQL
+*.sql.gz
+*.dump
+*.backup
+
+# ========================================
+# Frontend (si usamos Node.js)
+# ========================================
+
+node_modules/
+dist/
