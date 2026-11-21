@@ -37,8 +37,10 @@ namespace StockLab.Api.Migrations
                         .HasColumnType("character varying(120)");
 
                     b.Property<decimal>("Precio")
+                        .ValueGeneratedOnAdd()
                         .HasPrecision(12, 2)
-                        .HasColumnType("numeric(12,2)");
+                        .HasColumnType("numeric(12,2)")
+                        .HasDefaultValue(0m);
 
                     b.Property<int>("Stock")
                         .ValueGeneratedOnAdd()
@@ -51,6 +53,8 @@ namespace StockLab.Api.Migrations
 
                     b.ToTable("productos", null, t =>
                         {
+                            t.HasCheckConstraint("CK_Productos_Nombre", "length(btrim(\"Nombre\")) > 0");
+
                             t.HasCheckConstraint("CK_Productos_Precio", "\"Precio\" >= 0");
 
                             t.HasCheckConstraint("CK_Productos_Stock", "\"Stock\" >= 0");
