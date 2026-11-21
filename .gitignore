@@ -36,6 +36,7 @@ logs/
 Logs/
 
 # Tests
+/tests/ResultadosProductos.json
 TestResults/
 coverage/
 coverage*.json

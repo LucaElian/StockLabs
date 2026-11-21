@@ -1,0 +1,549 @@
+# STOCKLABS — pruebas manuales del endpoint POST /api/productos
+# Archivo para la extensión REST Client de VS Code.
+# Ejecutá cada caso con «Send Request», uno por vez.
+# «Esperado» describe la respuesta prevista con la implementación actual; hay que verificarla.
+# Los casos HTTP 201 INSERTAN un producto nuevo cada vez que se ejecutan.
+# Los casos HTTP 400 NO deben insertar ningún producto.
+# API local de desarrollo solamente: todavía no hay autenticación ni aislamiento real por empresa.
+# No ejecutar estos casos contra producción.
+
+# VERIFICACIÓN DE PERSISTENCIA — ejecutar en Query Tool de pgAdmin, NO en REST Client:
+# SELECT "Id", "EmpresaId", "Nombre", "Precio", "Stock"
+# FROM public.productos
+# ORDER BY "Nombre";
+# Verificá también que los casos 400 no hayan insertado registros.
+
+@baseUrl = https://localhost:7182
+
+### 01 [OK] Producto completo — Esperado: HTTP 201
+# Se inserta un producto nuevo en cada ejecución
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Mouse Logitech",
+  "precio": 25000.50,
+  "stock": 10
+}
+
+### 02 [OK] Precio y stock omitidos + Trim de nombre — Esperado: HTTP 201
+# Se guarda Nombre = "Teclado Redragon", Precio = 0 y Stock = 0
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "       Teclado Redragon          "
+}
+
+### 03 [OK] Precio y stock explícitamente null — Esperado: HTTP 201
+# Se guardan ambos valores como 0
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": null,
+  "stock": null
+}
+
+### 04 [OK] Precio y stock en cero — Esperado: HTTP 201
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Auriculares",
+  "precio": 0,
+  "stock": 0
+}
+
+### 05 [OK] Precio con exactamente dos decimales — Esperado: HTTP 201
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Parlante",
+  "precio": 12.34,
+  "stock": 1
+}
+
+### 06 [OK] Precio entero (sin punto decimal) — Esperado: HTTP 201
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Disco SSD",
+  "precio": 1000,
+  "stock": 5
+}
+
+### 07 [OK] Valores máximos admitidos — Esperado: HTTP 201
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Producto límite",
+  "precio": 9999999999.99,
+  "stock": 2147483647
+}
+
+### 08 [OK] Nombre de exactamente 120 caracteres — Esperado: HTTP 201
+# Contiene exactamente 120 letras A
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "precio": 10,
+  "stock": 1
+}
+
+### 09 [OK] Nombre con acentos y Unicode — Esperado: HTTP 201
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Cámara Ñandú – edición especial",
+  "precio": 200,
+  "stock": 3
+}
+
+### 10 [REVISAR] Precio 12.000 (ceros decimales sobrantes) — Esperado: HTTP 201
+# Con la validación actual se acepta: compara valor decimal, no cantidad textual de decimales
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Precio con tres decimales cero",
+  "precio": 12.000,
+  "stock": 1
+}
+
+### 11 [NOMBRE] Nombre ausente — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "precio": 10,
+  "stock": 5
+}
+
+### 12 [NOMBRE] Nombre null — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": null,
+  "precio": 10,
+  "stock": 5
+}
+
+### 13 [NOMBRE] Nombre cadena vacía — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "",
+  "precio": 10,
+  "stock": 5
+}
+
+### 14 [NOMBRE] Nombre solo espacios — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "      ",
+  "precio": 10,
+  "stock": 5
+}
+
+### 15 [NOMBRE] Nombre tabulaciones y salto de línea — Esperado: HTTP 400
+# Los caracteres \t y \n son escapes JSON válidos
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "\t\n  ",
+  "precio": 10,
+  "stock": 5
+}
+
+### 16 [NOMBRE] Nombre de 121 caracteres — Esperado: HTTP 400
+# Contiene exactamente 121 letras A
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "precio": 10,
+  "stock": 5
+}
+
+### 17 [NOMBRE] Nombre numérico — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": 123,
+  "precio": 10,
+  "stock": 5
+}
+
+### 18 [NOMBRE] Nombre booleano — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": true,
+  "precio": 10,
+  "stock": 5
+}
+
+### 19 [NOMBRE] Nombre como array — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": [
+    "Mouse"
+  ],
+  "precio": 10,
+  "stock": 5
+}
+
+### 20 [NOMBRE] Nombre como objeto — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": {
+    "valor": "Mouse"
+  },
+  "precio": 10,
+  "stock": 5
+}
+
+### 21 [PRECIO] Precio negativo — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": -100,
+  "stock": 5
+}
+
+### 22 [PRECIO] Precio mayor al máximo — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": 10000000000,
+  "stock": 5
+}
+
+### 23 [PRECIO] Precio con tres decimales significativos — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": 100.999,
+  "stock": 5
+}
+
+### 24 [PRECIO] Precio mínimo positivo demasiado preciso — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": 0.001,
+  "stock": 5
+}
+
+### 25 [PRECIO] Precio texto no numérico — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": "hola",
+  "stock": 5
+}
+
+### 26 [PRECIO] Precio número enviado entre comillas — Esperado: HTTP 400
+# Un string JSON no es un número JSON
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": "2500.50",
+  "stock": 5
+}
+
+### 27 [PRECIO] Precio booleano — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": true,
+  "stock": 5
+}
+
+### 28 [PRECIO] Precio como array — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": [
+    100
+  ],
+  "stock": 5
+}
+
+### 29 [PRECIO] Precio como objeto — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": {
+    "valor": 100
+  },
+  "stock": 5
+}
+
+### 30 [PRECIO] Precio exponencial fuera del rango decimal — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": 1e100,
+  "stock": 5
+}
+
+### 31 [STOCK] Stock negativo — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Teclado",
+  "precio": 100,
+  "stock": -5
+}
+
+### 32 [STOCK] Stock decimal — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Teclado",
+  "precio": 100,
+  "stock": 10.5
+}
+
+### 33 [STOCK] Stock decimal matemáticamente entero — Esperado: HTTP 400
+# TryGetInt32 normalmente rechaza la escritura 10.0; sirve para comprobar la regla estricta
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Teclado",
+  "precio": 100,
+  "stock": 10.0
+}
+
+### 34 [STOCK] Stock supera int.MaxValue — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Teclado",
+  "precio": 100,
+  "stock": 2147483648
+}
+
+### 35 [STOCK] Stock demasiado negativo para int — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Teclado",
+  "precio": 100,
+  "stock": -2147483649
+}
+
+### 36 [STOCK] Stock texto — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Teclado",
+  "precio": 100,
+  "stock": "abc"
+}
+
+### 37 [STOCK] Stock número entre comillas — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Teclado",
+  "precio": 100,
+  "stock": "10"
+}
+
+### 38 [STOCK] Stock booleano — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Teclado",
+  "precio": 100,
+  "stock": false
+}
+
+### 39 [STOCK] Stock como array — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Teclado",
+  "precio": 100,
+  "stock": [
+    10
+  ]
+}
+
+### 40 [STOCK] Stock como objeto — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Teclado",
+  "precio": 100,
+  "stock": {
+    "cantidad": 10
+  }
+}
+
+### 41 [MÚLTIPLES] Precio y stock texto inválido — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": "hola",
+  "stock": "abc"
+}
+
+### 42 [MÚLTIPLES] Precio y stock negativos — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": -100,
+  "stock": -5
+}
+
+### 43 [MÚLTIPLES] Precio con decimales y stock no entero — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": 100.999,
+  "stock": 10.5
+}
+
+### 44 [MÚLTIPLES] Nombre vacío y ambos numéricos en texto — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "",
+  "precio": "hola",
+  "stock": "abc"
+}
+
+### 45 [JSON] Objeto vacío — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{}
+
+### 46 [JSON] Cuerpo JSON null — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+null
+
+### 47 [JSON] Raíz JSON es array — Esperado: HTTP 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+[{"nombre":"Mouse"}]
+
+### 48 [JSON] JSON sintácticamente incorrecto — Esperado: HTTP 400
+# JSON intencionalmente mal cerrado; no debería producir HTTP 500
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{ "nombre": "Mouse", "precio": 10, 
+
+### 49 [CONTRATO] Campos extra e intento de fijar Id y EmpresaId — Esperado: HTTP 201
+# La implementación actual debería ignorar campos desconocidos: verificar que Id generado NO sea el enviado y que la empresa sea la demo. No equivale a protección multiempresa
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "empresaId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  "nombre": "Producto con campos extra",
+  "precio": 25,
+  "stock": 2,
+  "rol": "Admin"
+}
+
+### 50 [JSON] Cuerpo completamente vacío — Esperado: HTTP 400
+# El servidor debe rechazar una solicitud sin objeto JSON
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+
+### 51 [HTTP] Tipo de contenido no admitido — Esperado: HTTP 415
+# El cuerpo tiene forma de JSON, pero se declara como text/plain
+POST {{baseUrl}}/api/productos
+Content-Type: text/plain
+
+{"nombre":"Mouse"}
+
+### 52 [SEGURIDAD] Nombre que parece una inyección SQL — Esperado: HTTP 201
+# Debe tratarse como texto normal, nunca como un comando SQL
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Mouse'); DROP TABLE productos; --",
+  "precio": 10,
+  "stock": 1
+}
+
+### 53 [SEGURIDAD] Nombre con caracteres HTML — Esperado: HTTP 201
+# La API guarda texto; un frontend futuro debe escapar el HTML al mostrarlo
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "<script>alert('prueba')</script>",
+  "precio": 10,
+  "stock": 1
+}
+
