@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace StockLab.Api.Validation;
 
 public static class RespuestasValidacion {
+    private const string MensajeSolicitudInvalida = "No pudimos leer los datos enviados.";
+
     public static IActionResult Crear(ActionContext context) {
 
         var errores = new Dictionary<string, string[]>();
@@ -35,12 +37,12 @@ public static class RespuestasValidacion {
                         "precio" => "El precio debe ser un número válido.",
                         "stock" => "El stock debe ser un número entero válido.",
                         "nombre" => "El nombre debe ser texto.",
-                        _ => "El JSON enviado no tiene un formato válido."
+                        _ => MensajeSolicitudInvalida
                     };
                 }
 
                 if (campo == "solicitud")
-                    return "Debés enviar un JSON válido.";
+                    return MensajeSolicitudInvalida;
 
                 return string.IsNullOrWhiteSpace(error.ErrorMessage)
                     ? "El valor ingresado no es válido."
@@ -52,12 +54,7 @@ public static class RespuestasValidacion {
         }
 
         if (errores.Count == 0) {
-
-            errores["solicitud"] =
-            [
-                "Debés enviar un objeto JSON válido."
-            ];
-            
+            errores["solicitud"] = [MensajeSolicitudInvalida];
         }
 
         return new BadRequestObjectResult(

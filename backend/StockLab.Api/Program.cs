@@ -23,7 +23,8 @@ builder.Services.Configure<ApiBehaviorOptions>(options => {
 });
 
 // Obtener la cadena de conexion desde la configuracion
-var connectionString = builder.Configuration.GetConnectionString("StockLabDb") ?? throw new InvalidOperationException(
+var connectionString = builder.Configuration.GetConnectionString("StockLabDb") ?? 
+    throw new InvalidOperationException(
         "No se encontro StockLabDb."
 );
 
