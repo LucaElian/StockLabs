@@ -39,8 +39,9 @@ var app = builder.Build();
 // Herramientas disponibles durante el desarollo
 if (app.Environment.IsDevelopment()) {
     app.MapOpenApi();
-    app.MapControllers();
 }
+
+app.MapControllers();
 
 // Middleware
 app.UseHttpsRedirection();
