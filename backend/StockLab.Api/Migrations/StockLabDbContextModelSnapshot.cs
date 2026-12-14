@@ -22,6 +22,67 @@ namespace StockLab.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("StockLab.Api.Models.Deposito", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<Guid>("EmpresaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("FechaCreacionUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmpresaId");
+
+                    b.ToTable("depositos", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Depositos_Nombre", "length(btrim(\"Nombre\")) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("StockLab.Api.Models.Empresa", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CodigoMoneda")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<DateTime>("FechaCreacionUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("empresas", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Empresas_CodigoMoneda", "\"CodigoMoneda\" ~ '^[A-Z]{3}$'");
+
+                            t.HasCheckConstraint("CK_Empresas_Nombre", "length(btrim(\"Nombre\")) > 0");
+                        });
+                });
+
             modelBuilder.Entity("StockLab.Api.Models.Producto", b =>
                 {
                     b.Property<Guid>("Id")
@@ -59,6 +120,22 @@ namespace StockLab.Api.Migrations
 
                             t.HasCheckConstraint("CK_Productos_Stock", "\"Stock\" >= 0");
                         });
+                });
+
+            modelBuilder.Entity("StockLab.Api.Models.Deposito", b =>
+                {
+                    b.HasOne("StockLab.Api.Models.Empresa", "Empresa")
+                        .WithMany("Depositos")
+                        .HasForeignKey("EmpresaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Empresa");
+                });
+
+            modelBuilder.Entity("StockLab.Api.Models.Empresa", b =>
+                {
+                    b.Navigation("Depositos");
                 });
 #pragma warning restore 612, 618
         }
