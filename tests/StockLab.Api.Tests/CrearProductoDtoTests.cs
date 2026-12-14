@@ -10,7 +10,23 @@ public class CrearProductoDtoTests {
         return JsonSerializer.Deserialize<CrearProductoDto>(
             json,
             new JsonSerializerOptions(JsonSerializerDefaults.Web)
-        )!;
+        ) ?? throw new InvalidOperationException(
+            "No se pudo deserializar el DTO."
+        );
+    }
+
+    private static List<ValidationResult> Validar(CrearProductoDto dto) {
+
+        var resultados = new List<ValidationResult>();
+
+        Validator.TryValidateObject(
+            dto,
+            new ValidationContext(dto),
+            resultados,
+            validateAllProperties: true
+        );
+
+        return resultados;
     }
 
     [Fact]
@@ -20,17 +36,9 @@ public class CrearProductoDtoTests {
             """{"nombre":"Mouse","precio":10.5,"stock":2}"""
         );
 
-        var resultados = new List<ValidationResult>();
+        var errores = Validar(dto);
 
-        var esValido = Validator.TryValidateObject(
-            dto,
-            new ValidationContext(dto),
-            resultados,
-            validateAllProperties: true
-        );
-
-        Assert.True(esValido);
-        Assert.Empty(resultados);
+        Assert.Empty(errores);
     }
 
     [Theory]
@@ -50,20 +58,12 @@ public class CrearProductoDtoTests {
     public void ProductoInvalido_RechazaCampo(string json, string campo) {
         
         var dto = DesdeJson(json);
-        var resultados = new List<ValidationResult>();
 
-        var esValido = Validator.TryValidateObject(
-            dto,
-            new ValidationContext(dto),
-            resultados,
-            validateAllProperties: true
-        );
-
-        Assert.False(esValido);
+        var errores = Validar(dto);
 
         Assert.Contains(
-            resultados,
-            resultado => resultado.MemberNames.Contains(campo)
+            errores,
+            error => error.MemberNames.Contains(campo)
         );
     }
 }
