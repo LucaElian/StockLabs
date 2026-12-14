@@ -47,11 +47,8 @@ public class CrearProductoDtoTests {
         "Stock"
     )]
     
-    public void ProductoInvalido_RechazaCampo(
-        string json,
-        string campo
-    )
-    {
+    public void ProductoInvalido_RechazaCampo(string json, string campo) {
+        
         var dto = DesdeJson(json);
         var resultados = new List<ValidationResult>();
 
