@@ -1,0 +1,54 @@
+@baseUrl = https://localhost:7182
+
+### 01 - Crear empresa con depósito Principal
+POST {{baseUrl}}/api/empresas
+Content-Type: application/json
+
+{
+  "nombre": "ElectroTech",
+  "codigoMoneda": "ARS"
+}
+
+### 02 - Nombre ausente - HTTP 400
+POST {{baseUrl}}/api/empresas
+Content-Type: application/json
+
+{
+  "codigoMoneda": "ARS"
+}
+
+### 03 - Nombre numerico - HTTP 400
+POST {{baseUrl}}/api/empresas
+Content-Type: application/json
+
+{
+  "nombre": 123,
+  "codigoMoneda": "ARS"
+}
+
+### 04 - Moneda invalida - HTTP 400
+POST {{baseUrl}}/api/empresas
+Content-Type: application/json
+
+{
+  "nombre": "EmpresaNoDebeCrearse",
+  "codigoMoneda": "AR1"
+}
+
+### 05 - Fecha enviada manualmente - HTTP 400
+POST {{baseUrl}}/api/empresas
+Content-Type: application/json
+
+{
+  "nombre": "EmpresaNoDebeCrearse",
+  "codigoMoneda": "ARS",
+  "fechaCreacionUtc": "2000-01-01T00:00:00Z"
+}
+
+### 06 - Codigo de moneda ausente - HTTP 400
+POST {{baseUrl}}/api/empresas
+Content-Type: application/json
+
+{
+  "nombre": "EmpresaNoDebeCrearse"
+}

@@ -14,6 +14,9 @@ public class ProductoService {
     public ProductoService(StockLabDbContext context) { _context = context; }
 
     public async Task<Producto> CrearAsync(CrearProductoDto dto, CancellationToken cancellationToken) {
+        
+        ArgumentNullException.ThrowIfNull(dto);
+        
         var producto = new Producto {
 
             EmpresaId = EmpresaDemoId,
