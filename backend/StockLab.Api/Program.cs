@@ -11,8 +11,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-// Servicio de productos
+// Servicios
 builder.Services.AddScoped<ProductoService>();
+builder.Services.AddScoped<EmpresaService>();
 
 // Respuestas para errores de validación
 builder.Services.Configure<ApiBehaviorOptions>(options => {
